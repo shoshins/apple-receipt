@@ -31,6 +31,8 @@ jobs:
   runtime-compatibility:
     name: Test ${{ matrix.framework }} build on .NET ${{ matrix.runtime }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
