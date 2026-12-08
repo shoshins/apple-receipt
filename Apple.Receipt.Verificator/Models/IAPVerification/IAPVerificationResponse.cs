@@ -8,6 +8,7 @@ namespace Apple.Receipt.Verificator.Models.IAPVerification
     /// <summary>
     /// The data returned in the response from the App Store.
     /// According to the https://developer.apple.com/documentation/appstorereceipts/responsebody/>
+    /// Used with verifyReceipt, which Apple has deprecated. See <see cref="Apple.Receipt.Verificator.Services.IAppStoreVerificatorService"/>.
     /// </summary>
     public class IAPVerificationResponse
     {

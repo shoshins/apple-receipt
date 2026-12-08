@@ -13,7 +13,9 @@ namespace Apple.Receipt.Example.ConsoleApp
     class Program
     {
         private static IAppleReceiptParserService _parserService;
+#pragma warning disable CS0618 // Intentional use of the deprecated verifyReceipt API
         private static IAppleReceiptVerificatorService _verificatorService;
+#pragma warning restore CS0618
 
         static void Main(string[] args)
         {
@@ -57,8 +59,10 @@ namespace Apple.Receipt.Example.ConsoleApp
             _parserService = serviceProvider
                 .GetService<IAppleReceiptParserService>();
             
+#pragma warning disable CS0618 // Intentional use of the deprecated verifyReceipt API
             _verificatorService = serviceProvider
                 .GetService<IAppleReceiptVerificatorService>();
+#pragma warning restore CS0618
         }
     }
 }
