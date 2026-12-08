@@ -46,6 +46,8 @@ namespace Apple.Receipt.Example
                 options.VerifyReceiptSharedSecret = appConfig.AppleSharedKey;
                 options.VerificationType = verificationType;
                 options.AllowedBundleIds = new[] { appConfig.AppleAppId };
+                options.BundleId = appConfig.AppleAppId;
+                options.AppAppleId = appConfig.AppAppleId; // the app's Apple ID, required in Production
             });
 
             services.RegisterAppleReceiptParser();
