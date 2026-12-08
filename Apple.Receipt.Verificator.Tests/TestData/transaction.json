@@ -1,0 +1,77 @@
+{
+  "transactionId": "2000000101",
+  "originalTransactionId": "2000000100",
+  "webOrderLineItemId": "3000000101",
+  "bundleId": "com.example.app",
+  "productId": "com.example.app.pro.monthly",
+  "subscriptionGroupIdentifier": "21000001",
+  "purchaseDate": 1777629600000,
+  "originalPurchaseDate": 1775034000000,
+  "expiresDate": 1780308000000,
+  "quantity": 3,
+  "type": "Auto-Renewable Subscription",
+  "appAccountToken": "4c1d8a52-0b8e-4f0f-9d43-2a7c5e9b1f60",
+  "inAppOwnershipType": "ASSIGNED",
+  "signedDate": 1777629900000,
+  "revocationReason": 0,
+  "revocationDate": 1779265800000,
+  "revocationType": "REFUND_PRORATED",
+  "revocationPercentage": 25000,
+  "isUpgraded": false,
+  "offerType": 5,
+  "offerIdentifier": "keep-pro-2026",
+  "offerDiscountType": "ONE_TIME",
+  "offerPeriod": "P1M",
+  "environment": "Sandbox",
+  "transactionReason": "RENEWAL",
+  "storefront": "DEU",
+  "storefrontId": "143443",
+  "price": 9223372036854775000,
+  "currency": "EUR",
+  "appTransactionId": "704000000000000101",
+  "previousOriginalTransactionId": "2000000050",
+  "billingPlanType": "MONTHLY",
+  "commitmentInfo": {
+    "billingPeriodNumber": 2,
+    "totalBillingPeriods": 12,
+    "commitmentPrice": 47880,
+    "commitmentExpiresDate": 1809165600000
+  },
+  "additionalTransactionReason": "SEAT_ADDITION",
+  "multiSeatInfo": {
+    "invitationManagement": "APPLE",
+    "revokedSeatQuantity": 2,
+    "priceTiers": [
+      { "quantity": 10, "price": 3990 },
+      { "quantity": 5, "price": 2990 }
+    ]
+  },
+  "advancedCommerceInfo": {
+    "requestReferenceId": "order-77",
+    "period": "P1Y",
+    "taxCode": "TX-STD",
+    "taxRate": "0.19",
+    "taxExclusivePrice": 50000,
+    "estimatedTax": 9500,
+    "descriptors": { "displayName": "Studio", "description": "Studio plan" },
+    "items": [
+      {
+        "SKU": "studio.base",
+        "displayName": "Studio base",
+        "description": "Base seat",
+        "price": 40000,
+        "revocationDate": 1779265800000,
+        "offer": { "period": "P3M", "periodCount": 2, "price": 30000, "reason": "WIN_BACK" },
+        "bundleItem": { "SKU": "studio.audio", "displayName": "Audio", "description": "Audio add-on", "price": 10000, "taxCode": "TX-RED" },
+        "partners": [ { "id": "creator-9", "name": "Creator Nine" } ],
+        "refunds": [
+          { "refundType": "CUSTOM", "refundReason": "LEGAL", "refundAmount": 1200, "refundDate": 1779265800000, "revokedSeatQuantity": 1 }
+        ],
+        "seatPriceTiers": [
+          { "price": 40000, "maximumSeatQuantity": 10 },
+          { "price": 35000 }
+        ]
+      }
+    ]
+  }
+}

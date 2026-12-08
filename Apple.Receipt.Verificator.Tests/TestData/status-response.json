@@ -1,0 +1,13 @@
+{
+  "bundleId": "com.example.app",
+  "appAppleId": 6400000001,
+  "environment": "Sandbox",
+  "data": [
+    {
+      "subscriptionGroupIdentifier": "21000001",
+      "lastTransactions": [
+        { "originalTransactionId": "2000000100", "status": 3, "signedTransactionInfo": "placeholder.tx.jws", "signedRenewalInfo": "placeholder.ri.jws" }
+      ]
+    }
+  ]
+}

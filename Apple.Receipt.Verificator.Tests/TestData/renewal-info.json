@@ -1,0 +1,55 @@
+{
+  "originalTransactionId": "2000000100",
+  "productId": "com.example.app.pro.monthly",
+  "autoRenewProductId": "com.example.app.pro.yearly",
+  "autoRenewStatus": 0,
+  "expirationIntent": 3,
+  "isInBillingRetryPeriod": false,
+  "gracePeriodExpiresDate": 1780268400000,
+  "priceIncreaseStatus": 1,
+  "offerType": 4,
+  "offerIdentifier": "come-back-2026",
+  "offerDiscountType": "FREE_TRIAL",
+  "offerPeriod": "P1W",
+  "environment": "Sandbox",
+  "signedDate": 1777629900000,
+  "recentSubscriptionStartDate": 1775034000000,
+  "renewalDate": 1780308000000,
+  "renewalPrice": 47880,
+  "currency": "EUR",
+  "eligibleWinBackOfferIds": [ "come-back-2026", "come-back-2027" ],
+  "appTransactionId": "704000000000000101",
+  "appAccountToken": "4c1d8a52-0b8e-4f0f-9d43-2a7c5e9b1f60",
+  "renewalBillingPlanType": "BILLED_UPFRONT",
+  "renewalQuantity": 7,
+  "commitmentInfo": {
+    "commitmentAutoRenewStatus": 1,
+    "commitmentAutoRenewProductId": "com.example.app.pro.commit",
+    "commitmentRenewalBillingPlanType": "MONTHLY",
+    "commitmentRenewalDate": 1809165600000,
+    "commitmentRenewalPrice": 3990
+  },
+  "multiSeatInfo": {
+    "renewalPriceTiers": [ { "quantity": 7, "price": 3490 } ]
+  },
+  "advancedCommerceInfo": {
+    "consistencyToken": "ct-001",
+    "requestReferenceId": "order-78",
+    "period": "P1M",
+    "taxCode": "TX-STD",
+    "descriptors": { "displayName": "Studio", "description": "Studio plan" },
+    "items": [
+      {
+        "SKU": "studio.base",
+        "displayName": "Studio base",
+        "description": "Base seat",
+        "price": 4000,
+        "offer": { "period": "P9M", "periodCount": 1, "price": 3000, "reason": "RETENTION" },
+        "bundleItem": { "SKU": "studio.audio", "displayName": "Audio", "description": "Audio add-on", "price": 1000, "taxCode": "TX-RED" },
+        "partners": [ { "id": "creator-9", "name": "Creator Nine" } ],
+        "priceIncreaseInfo": { "status": "SCHEDULED", "price": 4500, "dependentSKUs": [ "studio.audio" ] },
+        "seatRenewalPriceTiers": [ { "price": 4000, "maximumSeatQuantity": 3 }, { "price": 3800 } ]
+      }
+    ]
+  }
+}

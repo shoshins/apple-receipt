@@ -1,0 +1,12 @@
+{
+  "bundleId": "com.example.app",
+  "appAppleId": 6400000001,
+  "receiptType": "Sandbox",
+  "appTransactionId": "704000000000000101",
+  "originalApplicationVersion": "3.1",
+  "originalPlatform": "visionOS",
+  "originalPurchaseDate": 1775034000000,
+  "preorderDate": 1773532800000,
+  "receiptCreationDate": 1777629900000,
+  "storeType": "CONSUMER"
+}

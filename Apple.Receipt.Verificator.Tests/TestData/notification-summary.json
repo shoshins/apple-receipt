@@ -1,0 +1,16 @@
+{
+  "notificationType": "RENEWAL_EXTENSION",
+  "subtype": "SUMMARY",
+  "notificationUUID": "0d7e5f41-1c2b-4a3d-9e8f-7a6b5c4d3e2f",
+  "version": "2.0",
+  "signedDate": 1777723200000,
+  "summary": {
+    "requestIdentifier": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+    "environment": "Sandbox",
+    "bundleId": "com.example.app",
+    "productId": "com.example.app.pro.monthly",
+    "storefrontCountryCodes": [ "DEU", "FRA" ],
+    "succeededCount": 1200,
+    "failedCount": 3
+  }
+}

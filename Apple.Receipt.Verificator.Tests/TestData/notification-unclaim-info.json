@@ -1,0 +1,12 @@
+{
+  "notificationType": "UNCLAIM_SEATS",
+  "notificationUUID": "12345678-90ab-4cde-8f01-234567890abc",
+  "version": "2.0",
+  "signedDate": 1777723200000,
+  "unclaimInfo": {
+    "bundleId": "com.example.app",
+    "environment": "Sandbox",
+    "originalTransactionId": "2000000100",
+    "unclaimSeatIds": [ "aaaaaaaa-1111-4222-8333-444444444444", "bbbbbbbb-5555-4666-8777-888888888888" ]
+  }
+}

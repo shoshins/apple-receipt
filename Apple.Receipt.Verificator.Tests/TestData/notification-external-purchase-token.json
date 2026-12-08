@@ -1,0 +1,15 @@
+{
+  "notificationType": "EXTERNAL_PURCHASE_TOKEN",
+  "subtype": "ACTIVE_TOKEN_REMINDER",
+  "notificationUUID": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "version": "2.0",
+  "signedDate": 1777723200000,
+  "externalPurchaseToken": {
+    "externalPurchaseId": "SANDBOX_6c1f0a9e-2b3c-4d5e-8f70-1a2b3c4d5e6f",
+    "tokenCreationDate": 1777629600000,
+    "tokenExpirationDate": 1780308000000,
+    "tokenType": "SERVICES",
+    "appAppleId": 6400000001,
+    "bundleId": "com.example.app"
+  }
+}
