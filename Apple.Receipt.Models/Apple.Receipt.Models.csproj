@@ -12,8 +12,8 @@
     <PackageLicense>MIT</PackageLicense>
     <PackageIcon>images/icon.png</PackageIcon>
     <PackageTags>Apple Receipt Models</PackageTags>
-    <PackageReleaseNotes>Migrated to .NET 8.0 and NuGet package updates</PackageReleaseNotes>
-    <TargetFramework>net8.0</TargetFramework>
+    <PackageReleaseNotes>Added .NET 10 target.</PackageReleaseNotes>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <RepositoryUrl>https://github.com/shoshins/apple-receipt</RepositoryUrl>
     <RepositoryType>Git</RepositoryType>
   </PropertyGroup>

@@ -15,11 +15,70 @@ jobs:
         with:
           # shallow clone disabled as recommended by SonarCLoud - https://github.com/marketplace/actions/sonarcloud-scan
           fetch-depth: 0
-      - name: Setup .Net Core 6
+      - name: Setup .NET
         uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
       - name: Restore with .Net Core
         run: dotnet restore
       - name: Build with .Net Core
         run: dotnet build --no-restore --configuration Release
       - name: Test with .Net Core
         run: dotnet test --no-build --nologo --configuration Release
+
+  runtime-compatibility:
+    name: Test ${{ matrix.framework }} build on .NET ${{ matrix.runtime }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: '9.0'
+            framework: net8.0
+            roll-forward: Major
+            projects: >-
+              Apple.Receipt.Parser.Tests/Apple.Receipt.Parser.Tests.csproj
+              Apple.Receipt.Verificator.Tests/Apple.Receipt.Verificator.Tests.csproj
+          - runtime: '11.0'
+            framework: net10.0
+            roll-forward: LatestMajor
+            projects: >-
+              Apple.Receipt.Parser.Tests/Apple.Receipt.Parser.Tests.csproj
+              Apple.Receipt.Verificator.Tests/Apple.Receipt.Verificator.Tests.csproj
+              Apple.Receipt.Example.Tests/Apple.Receipt.Example.Tests/Apple.Receipt.Example.Tests.csproj
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install .NET 10 SDK and .NET ${{ matrix.runtime }} runtimes into an isolated directory
+        run: |
+          DOTNET_DIR="$RUNNER_TEMP/dotnet"
+          curl -sSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --install-dir "$DOTNET_DIR" --no-path
+          bash "$RUNNER_TEMP/dotnet-install.sh" --channel ${{ matrix.runtime }} --runtime dotnet --install-dir "$DOTNET_DIR" --no-path
+          bash "$RUNNER_TEMP/dotnet-install.sh" --channel ${{ matrix.runtime }} --runtime aspnetcore --install-dir "$DOTNET_DIR" --no-path
+          echo "DOTNET_ROOT=$DOTNET_DIR" >> "$GITHUB_ENV"
+          echo "$DOTNET_DIR" >> "$GITHUB_PATH"
+      - name: Show available SDKs and runtimes
+        run: |
+          command -v dotnet
+          dotnet --list-sdks
+          dotnet --list-runtimes
+      - name: Test ${{ matrix.framework }} build rolled forward to .NET ${{ matrix.runtime }}
+        run: |
+          set -o pipefail
+          status=0
+          for project in ${{ matrix.projects }}; do
+            dotnet test "$project" --configuration Release --framework ${{ matrix.framework }} -p:RollForward=${{ matrix.roll-forward }} --nologo --logger "console;verbosity=normal" | tee -a test-output.log || status=1
+          done
+          exit $status
+      - name: Verify tests ran on .NET ${{ matrix.runtime }}
+        if: ${{ !cancelled() }}
+        run: |
+          grep "xUnit.net VSTest Adapter" test-output.log
+          if ! grep -q "xUnit.net VSTest Adapter" test-output.log || grep "xUnit.net VSTest Adapter" test-output.log | grep -v -F "(64-bit .NET ${{ matrix.runtime }}."; then
+            echo "::error::Tests did not run on .NET ${{ matrix.runtime }}"
+            exit 1
+          fi
