@@ -72,6 +72,7 @@ namespace Apple.Receipt.Verificator.Tests
         }
 
         [Fact]
+        [Trait("Category", "Live")]
         public async Task CheckVerificator()
         {
             const string appleAppReceipt =
