@@ -1,0 +1,66 @@
+# Dependabot opens weekly pull requests with minor and patch updates, grouped per
+# kind. Only test and build tooling is merged automatically, once the build and
+# tests pass (see the dependabot-auto-merge job in .github/workflows/ci pull requests.yml).
+# Dependencies that ship in the packages, GitHub Actions and all major updates
+# wait for a manual review.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Dubai
+    open-pull-requests-limit: 5
+    # Skip versions published in the last few days: a broken or compromised
+    # release is usually pulled within that window.
+    cooldown:
+      default-days: 5
+    groups:
+      # Never reach users of the packages.
+      nuget-test-and-build:
+        patterns:
+          - "xunit*"
+          - "Microsoft.NET.Test.Sdk"
+          - "CompareNETObjects"
+          - "Microsoft.AspNetCore.TestHost"
+          - "Microsoft.SourceLink.GitHub"
+        update-types:
+          - minor
+          - patch
+      # Become the minimum versions for users of the packages.
+      nuget-runtime:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # These follow the target frameworks (net8.0 and net10.0); a newer major
+      # version drops net8.0, so majors are updated by hand.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.TestHost"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.SourceLink.GitHub"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Refit*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Dubai
+    cooldown:
+      default-days: 5
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: ci
