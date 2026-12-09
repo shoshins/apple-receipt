@@ -372,10 +372,22 @@ namespace Apple.Receipt.Verificator.Services.Internal
             if (trimmed.Length > 0 && trimmed.All(c => c >= '0' && c <= '9'))
             {
                 // Apple documents Retry-After as UNIX time in milliseconds.
-                return long.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var milliseconds) ? RawValues.ToDate(milliseconds) : null;
+                return long.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var milliseconds) ? FromUnixMilliseconds(milliseconds) : null;
             }
 
             return DateTimeOffset.TryParseExact(trimmed, "r", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date) ? date : null;
+        }
+
+        private static DateTimeOffset? FromUnixMilliseconds(long milliseconds)
+        {
+            try
+            {
+                return DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return null;
+            }
         }
 
         private static string? Preview(byte[] body)

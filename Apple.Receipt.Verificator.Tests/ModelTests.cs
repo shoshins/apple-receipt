@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Apple.Receipt.Models.AppStoreServer;
 using Apple.Receipt.Models.Enums.AppStoreServer;
+using Apple.Receipt.Verificator.Models.AppStoreServer;
 using Apple.Receipt.Verificator.Models.AppStoreServer.Internal;
 using Apple.Receipt.Verificator.Models;
 using Apple.Receipt.Verificator.Services.Internal;
@@ -319,7 +320,7 @@ namespace Apple.Receipt.Verificator.Tests
             var history = Parse<HistoryResponse>(TestData.Read("history-response.json"));
             Assert.Equal("com.example.app", history.BundleId);
             Assert.Equal(6400000001, history.AppAppleId);
-            Assert.Equal(AppStoreEnvironment.Sandbox, history.Environment);
+            Assert.Equal("Sandbox", history.RawEnvironment);
             Assert.True(history.HasMore);
             Assert.Equal("rev-page-2", history.Revision);
             Assert.Equal(new[] { "placeholder.one.jws", "placeholder.two.jws" }, history.SignedTransactions);
@@ -327,7 +328,7 @@ namespace Apple.Receipt.Verificator.Tests
             var status = Parse<StatusResponse>(TestData.Read("status-response.json"));
             Assert.Equal("com.example.app", status.BundleId);
             Assert.Equal(6400000001, status.AppAppleId);
-            Assert.Equal(AppStoreEnvironment.Sandbox, status.Environment);
+            Assert.Equal("Sandbox", status.RawEnvironment);
             var group = Assert.Single(status.Data!);
             Assert.Equal("21000001", group.SubscriptionGroupIdentifier);
             var last = Assert.Single(group.LastTransactions!);
@@ -451,6 +452,32 @@ namespace Apple.Receipt.Verificator.Tests
             var json = "{\"futureField\":" + new string('[', 40) + new string(']', 40) + "}";
 
             Assert.ThrowsAny<JsonException>(() => Parse<JWSTransactionDecodedPayload>(json));
+        }
+
+        [Fact]
+        public void SubscriptionStatusItem_UnknownStatus_KeepsRawValue()
+        {
+            var known = Parse<LastTransactionsItem>("{\"status\":2}");
+            Assert.Equal(SubscriptionStatus.Expired, known.Status);
+
+            var unknown = Parse<LastTransactionsItem>("{\"status\":99}");
+            Assert.Equal(99, unknown.RawStatus);
+            Assert.Null(unknown.Status);
+
+            var absent = Parse<LastTransactionsItem>("{}");
+            Assert.Null(absent.RawStatus);
+            Assert.Null(absent.Status);
+        }
+
+        [Fact]
+        public void TransactionHistoryRequest_UndefinedEnumValues_AreRejected()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new TransactionHistoryRequest { ProductTypes = new[] { (TransactionHistoryProductType)99 } }.ToQuery(null));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new TransactionHistoryRequest { Sort = (TransactionHistorySort)99 }.ToQuery(null));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new TransactionHistoryRequest { InAppOwnershipType = (OwnershipType)99 }.ToQuery(null));
         }
     }
 }

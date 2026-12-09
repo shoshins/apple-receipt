@@ -1,10 +1,10 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Apple.Receipt.Models.Enums.AppStoreServer;
-using Apple.Receipt.Verificator.Services.Internal;
 
 namespace Apple.Receipt.Verificator.Models.AppStoreServer.Internal
 {
@@ -23,7 +23,8 @@ namespace Apple.Receipt.Verificator.Models.AppStoreServer.Internal
 
         /// <summary>Current state of the subscription, such as active or expired. Null when absent or not a known value; see <see cref="RawStatus"/>.</summary>
         [JsonIgnore]
-        public SubscriptionStatus? Status => RawValues.ToEnum<SubscriptionStatus>(RawStatus);
+        public SubscriptionStatus? Status =>
+            RawStatus is int status && Enum.IsDefined(typeof(SubscriptionStatus), status) ? (SubscriptionStatus)status : null;
 
         /// <summary>Signed renewal information (JWS); not verified. (<c>signedRenewalInfo</c>)</summary>
         [JsonPropertyName("signedRenewalInfo")]
