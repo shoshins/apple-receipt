@@ -12,9 +12,6 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       - uses: actions/checkout@v7
-        with:
-          # shallow clone disabled as recommended by SonarCLoud - https://github.com/marketplace/actions/sonarcloud-scan
-          fetch-depth: 0
       - name: Setup .Net
         uses: actions/setup-dotnet@v6
         with:
@@ -30,16 +27,6 @@ jobs:
       - name: Test against live Apple servers
         continue-on-error: true
         run: dotnet test --no-build --nologo --configuration Release --filter "Category=Live"
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v8
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.organization=shoshins-github
-            -Dsonar.projectKey=apple-receipt
-            -Dsonar.verbose=true
 
   runtime-compatibility:
     name: Test ${{ matrix.framework }} build on .NET ${{ matrix.runtime }}
