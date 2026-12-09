@@ -10,30 +10,29 @@ jobs:
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Fetch all history for all tags and branches
         run: git fetch --prune --unshallow
-      - name: Install GitVersion
-        uses: gittools/actions/gitversion/setup@v0.10.2
-        with:
-          versionSpec: '5.x'
-      - name: Use GitVersion
-        id: gitversion # step id used as reference for output values
-        uses: gittools/actions/gitversion/execute@v0.10.2
-      - run: |
-          echo "NuGetVersionV2: ${{ steps.gitversion.outputs.nuGetVersionV2 }}"
-          echo "NuGetPreReleaseTagV2 (not used): ${{ steps.gitversion.outputs.CommitsSinceVersionSourcePadded }}"
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
             10.0.x
-      - name: Pack with .Net Core
-        run: dotnet pack --configuration Release --output nuget-packages -p:PackageVersion=${{ steps.gitversion.outputs.nuGetVersionV2 }} -p:ContinuousIntegrationBuild=true
-      - uses: actions/upload-artifact@v3
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v5.0.0
         with:
-          name: Nuget-packages-${{ steps.gitversion.outputs.nuGetVersionV2 }}
+          versionSpec: '7.0.x'
+      - name: Use GitVersion
+        id: gitversion # step id used as reference for output values
+        uses: gittools/actions/gitversion/execute@v5.0.0
+      - run: |
+          echo "SemVer: ${{ steps.gitversion.outputs.semVer }}"
+      - name: Pack with .Net Core
+        run: dotnet pack --configuration Release --output nuget-packages -p:PackageVersion=${{ steps.gitversion.outputs.semVer }} -p:ContinuousIntegrationBuild=true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Nuget-packages-${{ steps.gitversion.outputs.semVer }}
           path: nuget-packages
       - name: Publish Apple.Receipt.Models package to Nuget
         run: dotnet nuget push 'nuget-packages/Apple.Receipt.Models.*.nupkg' --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json

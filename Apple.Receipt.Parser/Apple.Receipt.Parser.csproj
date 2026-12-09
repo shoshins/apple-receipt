@@ -9,10 +9,10 @@
     <Description>Parser for Apple Receipt that represented in base64 and encoded with ASN.1</Description>
     <Copyright>Copyright Sergey Shoshin 2018</Copyright>
     <PackageProjectUrl>https://github.com/shoshins/apple-receipt</PackageProjectUrl>
-    <PackageLicense>MIT</PackageLicense>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>images/icon.png</PackageIcon>
     <PackageTags>Apple Receipt Parser Base64 Asn1 Asn.1</PackageTags>
-    <PackageReleaseNotes>Added .NET 10 target.</PackageReleaseNotes>
+    <PackageReleaseNotes>Added .NET 10 target. Dependencies updated.</PackageReleaseNotes>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
   </PropertyGroup>
   <PropertyGroup>
@@ -47,11 +47,11 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0">
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Apple.Receipt.Models\Apple.Receipt.Models.csproj" />

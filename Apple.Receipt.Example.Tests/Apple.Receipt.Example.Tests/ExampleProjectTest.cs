@@ -34,13 +34,14 @@ namespace Apple.Receipt.Example.Tests
         }
         
         [Fact]
+        [Trait("Category", "Live")]
         public async Task VerificatorUsageTest()
         {
             HttpRequestMessage request = new HttpRequestMessage(new HttpMethod("GET"), "/apple-receipt/verificator");
             HttpResponseMessage response = await _httpClient.SendAsync(request);
 
             response.EnsureSuccessStatusCode();
-            Assert.Equal(HttpStatusCode.OK, HttpStatusCode.OK);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             
             string responseContent = await response.Content.ReadAsStringAsync();
             Assert.Contains("IAP receipt verification failed", responseContent, StringComparison.InvariantCultureIgnoreCase);
@@ -53,7 +54,7 @@ namespace Apple.Receipt.Example.Tests
             HttpResponseMessage response = await _httpClient.SendAsync(request);
 
             response.EnsureSuccessStatusCode();
-            Assert.Equal(HttpStatusCode.OK, HttpStatusCode.OK);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             
             string responseContent = await response.Content.ReadAsStringAsync();
             AppleAppReceipt parserResult = JsonConvert.DeserializeObject<AppleAppReceipt>(responseContent);

@@ -11,12 +11,12 @@ jobs:
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           # shallow clone disabled as recommended by SonarCLoud - https://github.com/marketplace/actions/sonarcloud-scan
           fetch-depth: 0
       - name: Setup .Net
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
@@ -26,9 +26,12 @@ jobs:
       - name: Build with .Net Core
         run: dotnet build --no-restore --configuration Release
       - name: Test with .Net Core
-        run: dotnet test --no-build --nologo --configuration Release
+        run: dotnet test --no-build --nologo --configuration Release --filter "Category!=Live"
+      - name: Test against live Apple servers
+        continue-on-error: true
+        run: dotnet test --no-build --nologo --configuration Release --filter "Category=Live"
       - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
+        uses: SonarSource/sonarqube-scan-action@v8
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -63,7 +66,7 @@ jobs:
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install .NET 10 SDK and .NET ${{ matrix.runtime }} runtimes into an isolated directory
         run: |
           DOTNET_DIR="$RUNNER_TEMP/dotnet"
@@ -83,7 +86,7 @@ jobs:
           set -o pipefail
           status=0
           for project in ${{ matrix.projects }}; do
-            dotnet test "$project" --configuration Release --framework ${{ matrix.framework }} -p:RollForward=${{ matrix.roll-forward }} --nologo --logger "console;verbosity=normal" | tee -a test-output.log || status=1
+            dotnet test "$project" --configuration Release --framework ${{ matrix.framework }} -p:RollForward=${{ matrix.roll-forward }} --filter "Category!=Live" --nologo --logger "console;verbosity=normal" | tee -a test-output.log || status=1
           done
           exit $status
       - name: Verify tests ran on .NET ${{ matrix.runtime }}
