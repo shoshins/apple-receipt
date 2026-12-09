@@ -7,6 +7,10 @@ using Newtonsoft.Json;
 
 namespace Apple.Receipt.Verificator.Models
 {
+    /// <summary>
+    /// Result of a receipt verification.
+    /// Used with verifyReceipt, which Apple has deprecated. See <see cref="Apple.Receipt.Verificator.Services.IAppStoreVerificatorService"/>.
+    /// </summary>
     public class AppleReceiptVerificationResult
     {
         #region .ctors

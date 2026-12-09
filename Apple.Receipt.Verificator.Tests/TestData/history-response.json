@@ -1,0 +1,8 @@
+{
+  "bundleId": "com.example.app",
+  "appAppleId": 6400000001,
+  "environment": "Sandbox",
+  "hasMore": true,
+  "revision": "rev-page-2",
+  "signedTransactions": [ "placeholder.one.jws", "placeholder.two.jws" ]
+}

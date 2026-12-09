@@ -1,7 +1,8 @@
 ﻿namespace Apple.Receipt.Verificator.Models.IAPVerification
 {
     /// <summary>
-    ///     Verify Receipt Result types enumeration
+    ///     Verify Receipt Result types enumeration.
+    ///     Used with verifyReceipt, which Apple has deprecated. See <see cref="Apple.Receipt.Verificator.Services.IAppStoreVerificatorService"/>.
     /// </summary>
     public enum IAPVerificationResponseStatus
     {

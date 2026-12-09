@@ -18,12 +18,16 @@ namespace Apple.Receipt.Example.Controllers
     public class AppleReceiptLibrariesExamplesController : ControllerBase
     {
         private readonly AppConfig _config;
+#pragma warning disable CS0618 // Intentional use of the deprecated verifyReceipt API
         private readonly IAppleReceiptVerificatorService _appleVerificationService;
+#pragma warning restore CS0618
         private readonly IAppleReceiptParserService _appleParserService;
 
+#pragma warning disable CS0618 // Intentional use of the deprecated verifyReceipt API
         public AppleReceiptLibrariesExamplesController(AppConfig config, 
             IAppleReceiptVerificatorService appleVerificationService, 
             IAppleReceiptParserService appleParserService)
+#pragma warning restore CS0618
         {
             _config = config;
             _appleVerificationService = appleVerificationService;

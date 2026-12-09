@@ -1,0 +1,15 @@
+{
+  "notificationType": "CONSUMPTION_REQUEST",
+  "notificationUUID": "9b0f3c2e-6a1d-4e55-8f7b-0c9d1e2f3a4b",
+  "version": "2.0",
+  "signedDate": 1777723200000,
+  "data": {
+    "bundleId": "com.example.app",
+    "bundleVersion": "312",
+    "environment": "Sandbox",
+    "status": 4,
+    "consumptionRequestReason": "FULFILLMENT_ISSUE",
+    "signedTransactionInfo": "placeholder.transaction.jws",
+    "signedRenewalInfo": "placeholder.renewal.jws"
+  }
+}

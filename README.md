@@ -19,6 +19,7 @@
 ### Description
 Describes strongly-type representation of Apple Receipt Object.
 [Apple Documentation](https://developer.apple.com/library/archive/releasenotes/General/ValidateAppStoreReceipt/Chapters/ReceiptFields.html)
+Also contains the App Store Server payload models (transactions, renewal info, notifications).
 
 ### Nuget information
 [Link to package](https://www.nuget.org/packages/Apple.Receipt.Models/)
@@ -70,9 +71,8 @@ AppleAppReceipt receipt = parserService.GetAppleReceiptFromBytes(data);
 ## Apple Receipt Verificator
 
 ### Description
-Apple Receipt Validator using Apple App Store.
-Two step verification: pre-validation that can be customized and App Store verification.
-[Apple Receipt Validation with App Store documentation](https://developer.apple.com/library/archive/releasenotes/General/ValidateAppStoreReceipt/Chapters/ValidateRemotely.html)
+Verifies data signed by the App Store (transactions, renewal info, notifications) and calls the App Store Server API.
+Replaces receipt verification through the deprecated `verifyReceipt` endpoint: [how it works](docs/verification.md).
 
 ### Nuget information
 [Link to package](https://www.nuget.org/packages/Apple.Receipt.Verificator/)
@@ -86,7 +86,45 @@ Two step verification: pre-validation that can be customized and App Store verif
 * (.Net CI): ```dotnet add package Apple.Receipt.Verificator ```
 * (Packet CLI): ```paket add Apple.Receipt.Verificator```
 
-### How to use:
+### How to use: App Store Server API
+```cs
+services.RegisterAppleReceiptVerificator(x =>
+{
+    x.VerificationType = AppleReceiptVerificationType.Sandbox;
+    x.BundleId = "com.example.app";
+    x.AppAppleId = 6400000001; // required for Production
+    // Needed only for calls to the App Store Server API:
+    x.IssuerId = issuerId;
+    x.KeyId = keyId;
+    x.PrivateKey = privateKeyPem; // content of the .p8 file, keep it in a secret store
+});
+...
+IAppStoreVerificatorService verificator;
+...
+// Signed transaction sent by the app (StoreKit 2 jwsRepresentation).
+JWSTransactionDecodedPayload purchase = verificator.VerifyTransaction(signedTransactionFromApp);
+
+// Current state of a transaction from Apple. The result is verified as well.
+JWSTransactionDecodedPayload current = await verificator.GetTransactionAsync(purchase.TransactionId);
+
+// App Store Server Notification V2.
+ResponseBodyV2DecodedPayload notification = verificator.VerifyNotification(signedPayload);
+if (notification.NotificationType == NotificationType.Refund && notification.Data != null)
+{
+    JWSTransactionDecodedPayload? refunded = verificator.VerifyTransaction(notification.Data);
+}
+```
+Verification throws `VerificationException` when the data is not signed by Apple or belongs to another app or environment.
+App Store Server Notifications are received on an HTTPS endpoint of your backend; you set its URL in App Store Connect.
+A working endpoint is in [AppStoreNotificationsController.cs](Apple.Receipt.Example/Controllers/AppStoreNotificationsController.cs).
+
+### How to use: verifyReceipt (deprecated)
+Apple deprecated the `verifyReceipt` endpoint this flow calls. It still works; use the App Store Server API flow above for new code.
+
+Apple Receipt Validator using Apple App Store.
+Two step verification: pre-validation that can be customized and App Store verification.
+[Apple Receipt Validation with App Store documentation](https://developer.apple.com/library/archive/releasenotes/General/ValidateAppStoreReceipt/Chapters/ValidateRemotely.html)
+
 ```cs
 // (Optional) You can create implementation of custom validation process:
 services.AddScoped<IAppleReceiptCustomVerificatorService, AppleReceiptCustomVerificatorService>();

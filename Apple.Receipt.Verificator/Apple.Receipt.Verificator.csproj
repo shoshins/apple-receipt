@@ -6,13 +6,15 @@
     <Authors>Sergey Shoshin</Authors>
     <PackageVersion>2.3.0</PackageVersion>
     <Title>Apple.Receipt.Verificator</Title>
-    <Description>Library for validating receipts with the App Store</Description>
+    <Description>Verifies App Store signed data and calls the App Store Server API; still supports the deprecated verifyReceipt</Description>
     <Copyright>Copyright Sergey Shoshin 2018</Copyright>
     <PackageProjectUrl>https://github.com/shoshins/apple-receipt</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>images/icon.png</PackageIcon>
-    <PackageTags>Apple Receipt Validation AppStore</PackageTags>
-    <PackageReleaseNotes>Added .NET 10 target. Dependencies updated.</PackageReleaseNotes>
+    <PackageTags>Apple Receipt Validation AppStore AppStoreServerAPI AppStoreServerNotifications JWS StoreKit</PackageTags>
+    <PackageReleaseNotes>Added App Store Server API verification (IAppStoreVerificatorService).</PackageReleaseNotes>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
   </PropertyGroup>
   <PropertyGroup>
@@ -39,14 +41,17 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../icon.png" Pack="true" PackagePath="images/" />
+    <EmbeddedResource Include="Resources/AppleRootCA-G3.cer" LogicalName="Apple.Receipt.Verificator.Resources.AppleRootCA-G3.cer" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
   </ItemGroup>

@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace Apple.Receipt.Verificator.Services
 {
+    [Obsolete("Apple's verifyReceipt API is deprecated. Use IAppStoreVerificatorService instead.")]
     internal class AppleReceiptVerificatorService : IAppleReceiptVerificatorService
     {
         private readonly IRestService _serviceFromConfiguration;
