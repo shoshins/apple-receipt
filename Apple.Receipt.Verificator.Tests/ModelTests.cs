@@ -319,7 +319,7 @@ namespace Apple.Receipt.Verificator.Tests
             var history = Parse<HistoryResponse>(TestData.Read("history-response.json"));
             Assert.Equal("com.example.app", history.BundleId);
             Assert.Equal(6400000001, history.AppAppleId);
-            Assert.Equal(AppStoreEnvironment.Sandbox, history.Environment);
+            Assert.Equal("Sandbox", history.RawEnvironment);
             Assert.True(history.HasMore);
             Assert.Equal("rev-page-2", history.Revision);
             Assert.Equal(new[] { "placeholder.one.jws", "placeholder.two.jws" }, history.SignedTransactions);
@@ -327,7 +327,7 @@ namespace Apple.Receipt.Verificator.Tests
             var status = Parse<StatusResponse>(TestData.Read("status-response.json"));
             Assert.Equal("com.example.app", status.BundleId);
             Assert.Equal(6400000001, status.AppAppleId);
-            Assert.Equal(AppStoreEnvironment.Sandbox, status.Environment);
+            Assert.Equal("Sandbox", status.RawEnvironment);
             var group = Assert.Single(status.Data!);
             Assert.Equal("21000001", group.SubscriptionGroupIdentifier);
             var last = Assert.Single(group.LastTransactions!);

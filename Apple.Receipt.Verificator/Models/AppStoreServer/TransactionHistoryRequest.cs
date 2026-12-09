@@ -2,9 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Runtime.Serialization;
 using Apple.Receipt.Models.Enums.AppStoreServer;
-using Apple.Receipt.Verificator.Services.Internal;
 
 namespace Apple.Receipt.Verificator.Models.AppStoreServer
 {
@@ -84,12 +84,12 @@ namespace Apple.Receipt.Verificator.Models.AppStoreServer
 
             foreach (var productType in ProductTypes ?? Array.Empty<TransactionHistoryProductType>())
             {
-                query.Add(new KeyValuePair<string, string>("productType", RawValues.ToRaw(productType)));
+                query.Add(new KeyValuePair<string, string>("productType", AppStoreValue(productType)));
             }
 
             if (Sort is TransactionHistorySort sort)
             {
-                query.Add(new KeyValuePair<string, string>("sort", RawValues.ToRaw(sort)));
+                query.Add(new KeyValuePair<string, string>("sort", AppStoreValue(sort)));
             }
 
             foreach (var group in SubscriptionGroupIdentifiers ?? Array.Empty<string>())
@@ -99,7 +99,7 @@ namespace Apple.Receipt.Verificator.Models.AppStoreServer
 
             if (InAppOwnershipType is OwnershipType ownership)
             {
-                query.Add(new KeyValuePair<string, string>("inAppOwnershipType", RawValues.ToRaw(ownership)));
+                query.Add(new KeyValuePair<string, string>("inAppOwnershipType", AppStoreValue(ownership)));
             }
 
             if (Revoked is bool revoked)
@@ -108,6 +108,14 @@ namespace Apple.Receipt.Verificator.Models.AppStoreServer
             }
 
             return query;
+        }
+
+        // The value Apple uses for an enum member: its EnumMember value, or its name.
+        private static string AppStoreValue<TEnum>(TEnum value) where TEnum : struct, Enum
+        {
+            var field = typeof(TEnum).GetField(value.ToString())
+                ?? throw new ArgumentOutOfRangeException(nameof(value), value, $"Undefined {typeof(TEnum).Name} value.");
+            return field.GetCustomAttribute<EnumMemberAttribute>()?.Value ?? field.Name;
         }
     }
 }
