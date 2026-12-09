@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Security.Cryptography;
 using Apple.Receipt.Verificator.Models.AppStoreServer;
 using Apple.Receipt.Verificator.Services.Internal;
 using Xunit;
@@ -80,6 +81,43 @@ namespace Apple.Receipt.Verificator.Tests
 
             Assert.Equal(VerificationFailure.UntrustedChain, Assert.Throws<VerificationException>(() => verifier.Verify(attacker.Sign(Jws.TransactionPayload()))).Reason);
             Assert.Equal(0, revocation.Calls);
+        }
+
+        [Fact]
+        public void OnlineChecks_InvalidSignatureOverValidChain_DoesNotCheckRevocation()
+        {
+            var revocation = new FakeRevocationChecker(RevocationStatus.Good);
+            using var verifier = VerifierFactory.Create(_chain.Root.Der, onlineChecks: true, revocationChecker: revocation);
+            using var otherKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            var forged = Jws.Sign(Jws.Header(_chain.X5c), Jws.TransactionPayload(), otherKey);
+
+            Assert.Equal(VerificationFailure.InvalidSignature, Assert.Throws<VerificationException>(() => verifier.Verify(forged)).Reason);
+            Assert.Equal(0, revocation.Calls);
+        }
+
+        [Fact]
+        public void OnlineChecks_RevokedChainWithInvalidSignature_IsInvalidSignature()
+        {
+            var revocation = new FakeRevocationChecker(RevocationStatus.Revoked);
+            using var verifier = VerifierFactory.Create(_chain.Root.Der, onlineChecks: true, revocationChecker: revocation);
+            using var otherKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            var forged = Jws.Sign(Jws.Header(_chain.X5c), Jws.TransactionPayload(), otherKey);
+
+            Assert.Equal(VerificationFailure.InvalidSignature, Assert.Throws<VerificationException>(() => verifier.Verify(forged)).Reason);
+            Assert.Equal(0, revocation.Calls);
+        }
+
+        [Fact]
+        public void OnlineChecks_ValidSignature_ChecksRevocationOnceThenUsesTheCache()
+        {
+            var revocation = new FakeRevocationChecker(RevocationStatus.Good);
+            using var verifier = VerifierFactory.Create(_chain.Root.Der, onlineChecks: true, revocationChecker: revocation);
+
+            verifier.Verify(_chain.Sign(Jws.TransactionPayload()));
+            Assert.Equal(1, revocation.Calls);
+
+            verifier.Verify(_chain.Sign(Jws.TransactionPayload()));
+            Assert.Equal(1, revocation.Calls);
         }
 
         [Fact]

@@ -48,6 +48,8 @@ namespace Apple.Receipt.Example.Controllers
                 }
 
                 // Update your purchase records here from notification, transaction and renewalInfo.
+                // Apple can send the same notification again: skip the update when notification.NotificationUuid
+                // was already processed (store it together with the state change), and still answer 200.
                 _logger.LogInformation("App Store notification {NotificationType}/{Subtype}, transaction {TransactionId}",
                     notification.RawNotificationType, notification.RawSubtype, transaction?.TransactionId);
                 return Ok();

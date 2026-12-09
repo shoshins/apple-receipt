@@ -54,13 +54,18 @@ namespace Apple.Receipt.Verificator.Tests
             TrustedRootCertificates = new List<byte[]> { _chain.Root.Der }
         };
 
-        private AppStoreServerClient Client(FakeHttpMessageHandler handler, AppleReceiptVerificationType environment = AppleReceiptVerificationType.Sandbox, Action<AppleReceiptVerificationSettings>? configure = null)
+        private AppStoreServerClient Client(FakeHttpMessageHandler handler, AppleReceiptVerificationType environment = AppleReceiptVerificationType.Sandbox, Action<AppleReceiptVerificationSettings>? configure = null, TimeSpan? timeout = null)
         {
             var options = Options(environment);
             configure?.Invoke(options);
             var verifier = VerifierFactory.Create(_chain.Root.Der, environment, TestData.AppAppleId, timeProvider: _time);
             var tokens = new BearerTokenGenerator(options, _time);
             var httpClient = new HttpClient(handler);
+            if (timeout.HasValue)
+            {
+                httpClient.Timeout = timeout.Value;
+            }
+
             _disposables.Add(verifier);
             _disposables.Add(tokens);
             _disposables.Add(httpClient);
@@ -302,6 +307,26 @@ namespace Apple.Receipt.Verificator.Tests
             Assert.Equal(2, handler.Requests.Count);
         }
 
+        [Fact]
+        public async Task Paging_StopsWhenAnEarlierRevisionReturns()
+        {
+            var handler = new FakeHttpMessageHandler(request =>
+            {
+                var next = HttpUtility.ParseQueryString(request.RequestUri!.Query)["revision"] == "A" ? "B" : "A";
+                return FakeHttpMessageHandler.Json($"{{\"hasMore\":true,\"revision\":\"{next}\"}}");
+            });
+
+            var exception = await Assert.ThrowsAsync<AppStoreServerApiException>(async () =>
+            {
+                await foreach (var _ in Client(handler).GetTransactionHistoryPagesAsync("1"))
+                {
+                }
+            });
+
+            Assert.Equal(HttpStatusCode.OK, exception.StatusCode);
+            Assert.Equal(new[] { "", "?revision=A", "?revision=B" }, handler.Requests.Select(r => r.Uri.Query));
+        }
+
         // Verified layer.
 
         [Fact]
@@ -383,7 +408,7 @@ namespace Apple.Receipt.Verificator.Tests
             Assert.Equal(new[] { "t1" }, ids);
         }
 
-        private string StatusJson(string signedTransaction, string? signedRenewalInfo) => new JsonObject
+        private string StatusJson(string signedTransaction, string? signedRenewalInfo, string? originalTransactionId = "2000000100") => new JsonObject
         {
             ["environment"] = "Sandbox",
             ["bundleId"] = TestData.BundleId,
@@ -392,7 +417,7 @@ namespace Apple.Receipt.Verificator.Tests
                 ["subscriptionGroupIdentifier"] = "21000001",
                 ["lastTransactions"] = new JsonArray(new JsonObject
                 {
-                    ["originalTransactionId"] = "2000000100",
+                    ["originalTransactionId"] = originalTransactionId,
                     ["status"] = 1,
                     ["signedTransactionInfo"] = signedTransaction,
                     ["signedRenewalInfo"] = signedRenewalInfo
@@ -438,6 +463,25 @@ namespace Apple.Receipt.Verificator.Tests
             var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(StatusJson(SignedTransaction("2000000101"), SignedRenewalInfo(environment: "Production"))));
 
             Assert.Equal(VerificationFailure.InvalidEnvironment, (await Assert.ThrowsAsync<VerificationException>(() => Client(handler).GetSubscriptionStatusesAsync("2000000100"))).Reason);
+        }
+
+        [Fact]
+        public async Task GetSubscriptionStatuses_ResponseOriginalTransactionIdOfAnotherSubscription_IsRejected()
+        {
+            var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(StatusJson(SignedTransaction("2000000101"), SignedRenewalInfo(), originalTransactionId: "2999999999")));
+
+            Assert.Equal(VerificationFailure.InvalidPayload, (await Assert.ThrowsAsync<VerificationException>(() => Client(handler).GetSubscriptionStatusesAsync("2000000100"))).Reason);
+        }
+
+        [Fact]
+        public async Task GetSubscriptionStatuses_WithoutResponseOriginalTransactionId_IsAccepted()
+        {
+            var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(StatusJson(SignedTransaction("2000000101"), SignedRenewalInfo(), originalTransactionId: null)));
+
+            var status = Assert.Single(await Client(handler).GetSubscriptionStatusesAsync("2000000100"));
+
+            Assert.Null(status.OriginalTransactionId);
+            Assert.Equal("2000000100", status.Transaction.OriginalTransactionId);
         }
 
         // Errors.
@@ -628,6 +672,41 @@ namespace Apple.Receipt.Verificator.Tests
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Client(handler).GetTransactionInfoAsync("1", cancellation.Token));
         }
 
+        private static FakeHttpMessageHandler StalledBody() => new FakeHttpMessageHandler(_ =>
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StalledStream()) });
+
+        [Fact]
+        public async Task Timeout_CoversReadingTheBody()
+        {
+            var client = Client(StalledBody(), timeout: TimeSpan.FromMilliseconds(200));
+
+            var exception = await Assert.ThrowsAsync<TaskCanceledException>(() => client.GetTransactionInfoAsync("1")).WaitAsync(TimeSpan.FromSeconds(30));
+
+            Assert.IsType<TimeoutException>(exception.InnerException);
+        }
+
+        [Fact]
+        public async Task CallerCancellationWhileReadingTheBody_IsNotATimeout()
+        {
+            var client = Client(StalledBody(), timeout: TimeSpan.FromMinutes(5));
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+
+            var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.GetTransactionInfoAsync("1", cancellation.Token)).WaitAsync(TimeSpan.FromSeconds(30));
+
+            Assert.Equal(cancellation.Token, exception.CancellationToken);
+            Assert.IsNotType<TimeoutException>(exception.InnerException);
+        }
+
+        [Fact]
+        public async Task InfiniteTimeout_IsAllowed()
+        {
+            var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Json(TransactionInfoJson("abc")));
+
+            var response = await Client(handler, timeout: Timeout.InfiniteTimeSpan).GetTransactionInfoAsync("1");
+
+            Assert.Equal("abc", response.SignedTransactionInfo);
+        }
+
         [Fact]
         public async Task Cancellation_StopsPaging()
         {
@@ -654,6 +733,46 @@ namespace Apple.Receipt.Verificator.Tests
 
             Assert.Throws<ArgumentException>(() => new AppStoreServerClient(http, verifier, tokens, options));
             Assert.Contains(options.GetApiClientErrors(), e => e.Contains("ApiBaseAddress"));
+        }
+
+        [Theory]
+        [InlineData("http://api.storekit.apple.com/")]
+        [InlineData("ftp://test.example/")]
+        public void NonHttpsBaseAddress_IsRejected(string address)
+        {
+            var options = Options(AppleReceiptVerificationType.Sandbox);
+            options.ApiBaseAddress = new Uri(address);
+            using var verifier = VerifierFactory.Create(_chain.Root.Der);
+            using var tokens = new BearerTokenGenerator(Options(AppleReceiptVerificationType.Sandbox));
+            using var http = new HttpClient();
+
+            Assert.Contains("absolute https address", Assert.Throws<ArgumentException>(() => new AppStoreServerClient(http, verifier, tokens, options)).Message);
+            Assert.Contains(options.GetApiClientErrors(), e => e == "ApiBaseAddress must be an absolute https address.");
+        }
+
+        /// <summary>A response body that never delivers data until the read is canceled.</summary>
+        private sealed class StalledStream : System.IO.Stream
+        {
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+                return 0;
+            }
+
+            public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+                ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+            public override void Flush() { }
+            public override long Seek(long offset, System.IO.SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
     }
 }

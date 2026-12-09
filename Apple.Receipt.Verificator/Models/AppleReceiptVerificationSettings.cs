@@ -76,7 +76,7 @@ namespace Apple.Receipt.Verificator.Models
         public TimeSpan TokenLifetime { get; set; } = DefaultTokenLifetime;
 
         /// <summary>
-        /// App Store Server API: replaces the API host chosen from <see cref="VerificationType"/>, for example for a test server. The bearer token is sent to this address.
+        /// App Store Server API: replaces the API host chosen from <see cref="VerificationType"/>, for example for a test server. Must be an absolute https address; the bearer token is sent to it.
         /// </summary>
         public Uri? ApiBaseAddress { get; set; }
 
@@ -173,9 +173,9 @@ namespace Apple.Receipt.Verificator.Models
             }
 
             if (ApiBaseAddress is not null
-                && (!ApiBaseAddress.IsAbsoluteUri || (ApiBaseAddress.Scheme != Uri.UriSchemeHttps && ApiBaseAddress.Scheme != Uri.UriSchemeHttp)))
+                && (!ApiBaseAddress.IsAbsoluteUri || ApiBaseAddress.Scheme != Uri.UriSchemeHttps))
             {
-                errors.Add($"{nameof(ApiBaseAddress)} must be an absolute http or https address.");
+                errors.Add($"{nameof(ApiBaseAddress)} must be an absolute https address.");
             }
 
             return errors;

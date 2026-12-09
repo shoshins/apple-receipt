@@ -127,7 +127,8 @@ namespace Apple.Receipt.Verificator.Services.Internal
             var x5c = ReadCertificateChain(header);
             var validationTime = OnlineChecksEnabled ? _timeProvider.GetUtcNow() : GetSigningTime(payload) ?? _timeProvider.GetUtcNow();
 
-            using (var leafKey = _chainVerifier.Verify(x5c, validationTime, OnlineChecksEnabled))
+            // The signature is checked before the online revocation check, so forged data causes no network requests.
+            _chainVerifier.Verify(x5c, validationTime, OnlineChecksEnabled, leafKey =>
             {
                 if (signature.Length != 64)
                 {
@@ -139,7 +140,7 @@ namespace Apple.Receipt.Verificator.Services.Internal
                 {
                     throw new VerificationException(VerificationFailure.InvalidSignature, "The signature does not match the leaf certificate.");
                 }
-            }
+            }).Dispose();
 
             return new VerifiedSignedData(header.Clone(), payload.Clone(), payloadBytes, validationTime);
         }

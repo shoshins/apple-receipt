@@ -8,7 +8,9 @@ using Apple.Receipt.Verificator.Services.Internal;
 namespace Apple.Receipt.Verificator.Models.AppStoreServer
 {
     /// <summary>
-    /// The status of one auto-renewable subscription with its verified, decoded transaction and renewal information.
+    /// The status of one auto-renewable subscription. <see cref="Transaction"/> and <see cref="RenewalInfo"/> come from data signed
+    /// by Apple and verified; the other members come from the unsigned part of Apple's response, which is protected only by the
+    /// HTTPS connection to Apple.
     /// </summary>
     public sealed class VerifiedSubscriptionStatus
     {
@@ -22,22 +24,28 @@ namespace Apple.Receipt.Verificator.Models.AppStoreServer
             RenewalInfo = renewalInfo;
         }
 
-        /// <summary>The subscription group identifier.</summary>
+        /// <summary>
+        /// The subscription group identifier, from the unsigned part of Apple's response. The signed value is
+        /// <see cref="JWSTransactionDecodedPayload.SubscriptionGroupIdentifier"/> of <see cref="Transaction"/>.
+        /// </summary>
         public string? SubscriptionGroupIdentifier { get; }
 
-        /// <summary>Original transaction ID that identifies the subscription.</summary>
+        /// <summary>
+        /// Original transaction ID that identifies the subscription, from the unsigned part of Apple's response. When present it
+        /// equals the signed <see cref="JWSTransactionDecodedPayload.OriginalTransactionId"/> of <see cref="Transaction"/>.
+        /// </summary>
         public string? OriginalTransactionId { get; }
 
-        /// <summary>The status as sent by Apple.</summary>
+        /// <summary>The status as sent by Apple, from the unsigned part of Apple's response.</summary>
         public int? RawStatus { get; }
 
-        /// <summary>The status; null when absent or not a known value.</summary>
+        /// <summary>The status, from the unsigned part of Apple's response; null when absent or not a known value.</summary>
         public SubscriptionStatus? Status { get; }
 
-        /// <summary>The verified most recent transaction.</summary>
+        /// <summary>The most recent transaction, from data signed by Apple and verified.</summary>
         public JWSTransactionDecodedPayload Transaction { get; }
 
-        /// <summary>The verified renewal information; null when Apple did not include it.</summary>
+        /// <summary>The renewal information, from data signed by Apple and verified; null when Apple did not include it.</summary>
         public JWSRenewalInfoDecodedPayload? RenewalInfo { get; }
     }
 }

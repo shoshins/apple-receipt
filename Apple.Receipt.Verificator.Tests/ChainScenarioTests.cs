@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -53,6 +54,116 @@ namespace Apple.Receipt.Verificator.Tests
             using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
 
             Assert.Equal(VerificationFailure.MissingAppleExtension, Reject(() => verifier.Verify(chain.X5c, TestPki.Now, false)));
+        }
+
+        private static X509Extension ExtendedKeyUsage(bool critical) =>
+            new X509EnhancedKeyUsageExtension(new OidCollection { new Oid("1.3.6.1.5.5.7.3.3") }, critical);
+
+        private static X509Extension CertificatePolicies(bool critical)
+        {
+            // certificatePolicies with the single policy anyPolicy.
+            var writer = new AsnWriter(AsnEncodingRules.DER);
+            using (writer.PushSequence())
+            using (writer.PushSequence())
+            {
+                writer.WriteObjectIdentifier("2.5.29.32.0");
+            }
+
+            return new X509Extension(new Oid("2.5.29.32"), writer.Encode(), critical);
+        }
+
+        [Fact]
+        public void LeafWithCriticalExtendedKeyUsage_IsInvalidChain()
+        {
+            using var chain = TestChain.Create(leaf: spec => spec.ExtraExtensions.Add(ExtendedKeyUsage(true)));
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            Assert.Equal(VerificationFailure.InvalidChain, Reject(() => verifier.Verify(chain.X5c, TestPki.Now, false)));
+        }
+
+        [Fact]
+        public void LeafWithCriticalCertificatePolicies_IsInvalidChain()
+        {
+            using var chain = TestChain.Create(leaf: spec => spec.ExtraExtensions.Add(CertificatePolicies(true)));
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            Assert.Equal(VerificationFailure.InvalidChain, Reject(() => verifier.Verify(chain.X5c, TestPki.Now, false)));
+        }
+
+        [Fact]
+        public void IntermediateWithCriticalCertificatePolicies_IsInvalidChain()
+        {
+            using var chain = TestChain.Create(intermediate: spec => spec.ExtraExtensions.Add(CertificatePolicies(true)));
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            Assert.Equal(VerificationFailure.InvalidChain, Reject(() => verifier.Verify(chain.X5c, TestPki.Now, false)));
+        }
+
+        [Fact]
+        public void NonCriticalExtendedKeyUsageAndCertificatePolicies_AreAccepted()
+        {
+            using var chain = TestChain.Create(
+                intermediate: spec => spec.ExtraExtensions.Add(CertificatePolicies(false)),
+                leaf: spec =>
+                {
+                    spec.ExtraExtensions.Add(ExtendedKeyUsage(false));
+                    spec.ExtraExtensions.Add(CertificatePolicies(false));
+                });
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            verifier.Verify(chain.X5c, TestPki.Now, false).Dispose();
+        }
+
+        [Fact]
+        public void CriticalAppleMarkerExtensions_AreAccepted()
+        {
+            using var chain = TestChain.Create(
+                intermediate: spec =>
+                {
+                    spec.MarkerOid = null;
+                    spec.ExtraExtensions.Add(new X509Extension(new Oid(TestPki.IntermediateOid), new byte[] { 0x05, 0x00 }, true));
+                },
+                leaf: spec =>
+                {
+                    spec.MarkerOid = null;
+                    spec.ExtraExtensions.Add(new X509Extension(new Oid(TestPki.LeafOid), new byte[] { 0x05, 0x00 }, true));
+                });
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            verifier.Verify(chain.X5c, TestPki.Now, false).Dispose();
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void LeafThatIsACa_IsInvalidChain(bool intermediatePathLengthZero)
+        {
+            using var chain = TestChain.Create(
+                intermediate: spec =>
+                {
+                    if (intermediatePathLengthZero)
+                    {
+                        spec.CertificateAuthority = null;
+                        spec.ExtraExtensions.Add(new X509BasicConstraintsExtension(true, true, 0, true));
+                    }
+                },
+                leaf: spec => spec.CertificateAuthority = true);
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            Assert.Equal(VerificationFailure.InvalidChain, Reject(() => verifier.Verify(chain.X5c, TestPki.Now, false)));
+        }
+
+        [Fact]
+        public void IntermediateWithPathLengthZero_IsAccepted()
+        {
+            using var chain = TestChain.Create(intermediate: spec =>
+            {
+                spec.CertificateAuthority = null;
+                spec.ExtraExtensions.Add(new X509BasicConstraintsExtension(true, true, 0, true));
+            });
+            using var verifier = new CertificateChainVerifier(new[] { chain.Root.Der }, new FakeRevocationChecker(), TimeProvider.System);
+
+            verifier.Verify(chain.X5c, TestPki.Now, false).Dispose();
         }
 
         [Fact]

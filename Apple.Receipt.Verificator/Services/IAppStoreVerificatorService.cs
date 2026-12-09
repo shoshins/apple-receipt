@@ -42,7 +42,10 @@ namespace Apple.Receipt.Verificator.Services
         /// <summary>Fetches the transaction history through the App Store Server API, page by page, and returns each transaction verified.</summary>
         IAsyncEnumerable<JWSTransactionDecodedPayload> GetTransactionHistoryAsync(string transactionId, TransactionHistoryRequest? request = null, CancellationToken cancellationToken = default);
 
-        /// <summary>Fetches the subscription statuses through the App Store Server API, with each transaction and renewal information verified.</summary>
+        /// <summary>
+        /// Fetches the subscription statuses through the App Store Server API. Each transaction and renewal information is signed by
+        /// Apple and verified; the subscription group identifier and status are taken from the unsigned part of Apple's response.
+        /// </summary>
         Task<IReadOnlyList<VerifiedSubscriptionStatus>> GetSubscriptionStatusesAsync(string transactionId, IEnumerable<SubscriptionStatus>? statuses = null, CancellationToken cancellationToken = default);
     }
 }

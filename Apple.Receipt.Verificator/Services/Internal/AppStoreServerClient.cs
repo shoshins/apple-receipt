@@ -67,9 +67,9 @@ namespace Apple.Receipt.Verificator.Services.Internal
             }
 
             var baseAddress = options.GetApiBaseAddress();
-            if (!baseAddress.IsAbsoluteUri || (baseAddress.Scheme != Uri.UriSchemeHttps && baseAddress.Scheme != Uri.UriSchemeHttp))
+            if (!baseAddress.IsAbsoluteUri || baseAddress.Scheme != Uri.UriSchemeHttps)
             {
-                throw new ArgumentException($"Invalid {nameof(AppleReceiptVerificationSettings)}: {nameof(AppleReceiptVerificationSettings.ApiBaseAddress)} must be an absolute http or https address.", nameof(options));
+                throw new ArgumentException($"Invalid {nameof(AppleReceiptVerificationSettings)}: {nameof(AppleReceiptVerificationSettings.ApiBaseAddress)} must be an absolute https address.", nameof(options));
             }
 
             _baseAddress = baseAddress.AbsolutePath.EndsWith("/", StringComparison.Ordinal) ? baseAddress : new Uri(baseAddress.AbsoluteUri + "/");
@@ -92,6 +92,7 @@ namespace Apple.Receipt.Verificator.Services.Internal
         public async IAsyncEnumerable<HistoryResponse> GetTransactionHistoryPagesAsync(string transactionId, TransactionHistoryRequest? request = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             string? revision = null;
+            var seenRevisions = new HashSet<string>(StringComparer.Ordinal);
             while (true)
             {
                 var page = await GetTransactionHistoryAsync(transactionId, request, revision, cancellationToken).ConfigureAwait(false);
@@ -101,7 +102,7 @@ namespace Apple.Receipt.Verificator.Services.Internal
                     yield break;
                 }
 
-                if (string.IsNullOrEmpty(page.Revision) || page.Revision == revision)
+                if (string.IsNullOrEmpty(page.Revision) || !seenRevisions.Add(page.Revision!))
                 {
                     throw new AppStoreServerApiException("The transaction history response has more transactions but no new revision token.", HttpStatusCode.OK);
                 }
@@ -152,7 +153,10 @@ namespace Apple.Receipt.Verificator.Services.Internal
             }
         }
 
-        /// <summary>Renewal information must have the same original transaction identifier as its transaction.</summary>
+        /// <summary>
+        /// Renewal information and the item's <c>originalTransactionId</c>, when present, must have the same original transaction
+        /// identifier as the verified transaction.
+        /// </summary>
         public async Task<IReadOnlyList<VerifiedSubscriptionStatus>> GetSubscriptionStatusesAsync(string transactionId, IEnumerable<SubscriptionStatus>? statuses = null, CancellationToken cancellationToken = default)
         {
             var response = await GetAllSubscriptionStatusesAsync(transactionId, statuses, cancellationToken).ConfigureAwait(false);
@@ -167,6 +171,11 @@ namespace Apple.Receipt.Verificator.Services.Internal
                     }
 
                     var transaction = _verifier.VerifyAndDecodeTransaction(item.SignedTransactionInfo ?? string.Empty);
+                    if (item.OriginalTransactionId is not null && !string.Equals(item.OriginalTransactionId, transaction.OriginalTransactionId, StringComparison.Ordinal))
+                    {
+                        throw new VerificationException(VerificationFailure.InvalidPayload, "The response's original transaction identifier does not match its signed transaction.");
+                    }
+
                     var renewalInfo = item.SignedRenewalInfo is null ? null : _verifier.VerifyAndDecodeRenewalInfo(item.SignedRenewalInfo);
 
                     // Renewal information has no bundle ID; tie it to the verified transaction of the same subscription.
@@ -189,26 +198,48 @@ namespace Apple.Receipt.Verificator.Services.Internal
             request.Headers.Accept.Add(AcceptJson);
             request.Headers.UserAgent.Add(UserAgent);
 
-            using var response = await _httpClient().SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-            var (body, complete) = await ReadBodyAsync(response.Content, cancellationToken).ConfigureAwait(false);
+            var httpClient = _httpClient();
 
-            if (!response.IsSuccessStatusCode)
-            {
-                throw CreateError(response, body, complete);
-            }
-
-            if (!complete)
-            {
-                throw new AppStoreServerApiException($"The response is larger than {MaxResponseBytes} bytes.", response.StatusCode);
-            }
+            // HttpClient.Timeout does not apply to reading the body after ResponseHeadersRead, so the same limit covers the whole call here.
+            var timeout = httpClient.Timeout;
+            using var timeoutSource = timeout == Timeout.InfiniteTimeSpan ? null : CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutSource?.CancelAfter(timeout);
+            var token = timeoutSource?.Token ?? cancellationToken;
 
             try
             {
-                return AppStoreJson.Deserialize<T>(body);
+                using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+                var (body, complete) = await ReadBodyAsync(response.Content, token).ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw CreateError(response, body, complete);
+                }
+
+                if (!complete)
+                {
+                    throw new AppStoreServerApiException($"The response is larger than {MaxResponseBytes} bytes.", response.StatusCode);
+                }
+
+                try
+                {
+                    return AppStoreJson.Deserialize<T>(body);
+                }
+                catch (JsonException exception)
+                {
+                    throw new AppStoreServerApiException("The response is not the expected JSON.", response.StatusCode, rawResponseBody: Preview(body), innerException: exception);
+                }
             }
-            catch (JsonException exception)
+            catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested && exception.CancellationToken != cancellationToken)
             {
-                throw new AppStoreServerApiException("The response is not the expected JSON.", response.StatusCode, rawResponseBody: Preview(body), innerException: exception);
+                throw new OperationCanceledException(exception.Message, exception, cancellationToken);
+            }
+            catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested && timeoutSource is not null
+                && timeoutSource.IsCancellationRequested && exception.InnerException is not TimeoutException)
+            {
+                throw new TaskCanceledException(
+                    $"The App Store Server API request did not complete within the HttpClient timeout of {timeout.TotalSeconds.ToString(CultureInfo.InvariantCulture)} seconds.",
+                    new TimeoutException(exception.Message, exception));
             }
         }
 

@@ -14,6 +14,9 @@ namespace Apple.Receipt.Verificator.Services.Internal
     /// Validates the x5c chain of App Store signed data: leaf, Apple WWDR intermediate and root, where the intermediate
     /// must be issued by one of the configured trusted roots. Path building is done here instead of X509Chain so that the
     /// result does not depend on the operating system's chain engine or certificate stores.
+    /// Checked are issuer and subject names, issuer signatures, validity at the effective time, CA and key usage constraints,
+    /// the Apple marker extensions and that every critical extension is one of those enforced here; trust comes only from
+    /// the configured roots.
     /// </summary>
     internal sealed class CertificateChainVerifier : IDisposable
     {
@@ -28,15 +31,11 @@ namespace Apple.Receipt.Verificator.Services.Internal
         private const string KeyUsageOid = "2.5.29.15";
         private const string P256Oid = "1.2.840.10045.3.1.7";
 
-        // Critical extensions this verifier processes or that impose no constraint on this use.
+        // Critical extensions this verifier enforces; the marker extensions are checked for presence.
         private static readonly HashSet<string> KnownCriticalExtensions = new HashSet<string>(StringComparer.Ordinal)
         {
             BasicConstraintsOid,
             KeyUsageOid,
-            "2.5.29.37", // extended key usage
-            "2.5.29.14", // subject key identifier
-            "2.5.29.35", // authority key identifier
-            "2.5.29.32", // certificate policies, no policy is required
             LeafMarkerOid,
             IntermediateMarkerOid
         };
@@ -82,10 +81,10 @@ namespace Apple.Receipt.Verificator.Services.Internal
         internal int RevocationCacheCount => _revocationCache.Count;
 
         /// <summary>
-        /// Validates the chain at <paramref name="effectiveDate"/> and, when requested, checks revocation at the current time.
-        /// Returns the leaf's P-256 public key; the caller owns it.
+        /// Validates the chain at <paramref name="effectiveDate"/>, passes the leaf's key to <paramref name="verifySignature"/> and
+        /// then, when requested, checks revocation at the current time. Returns the leaf's P-256 public key; the caller owns it.
         /// </summary>
-        public ECDsa Verify(IReadOnlyList<string> x5c, DateTimeOffset effectiveDate, bool checkRevocation)
+        public ECDsa Verify(IReadOnlyList<string> x5c, DateTimeOffset effectiveDate, bool checkRevocation, Action<ECDsa>? verifySignature = null)
         {
             if (x5c.Count != ExpectedChainLength)
             {
@@ -131,6 +130,7 @@ namespace Apple.Receipt.Verificator.Services.Internal
                 var leafKey = GetP256Key(leaf.Certificate);
                 try
                 {
+                    verifySignature?.Invoke(leafKey);
                     if (checkRevocation)
                     {
                         CheckRevocation(leaf, intermediate, root);
@@ -210,6 +210,12 @@ namespace Apple.Receipt.Verificator.Services.Internal
         private static void CheckLeafConstraints(X509Certificate2 leaf)
         {
             CheckExtensions(leaf, "leaf");
+
+            var basicConstraints = leaf.Extensions.OfType<X509BasicConstraintsExtension>().SingleOrDefault();
+            if (basicConstraints is not null && basicConstraints.CertificateAuthority)
+            {
+                throw new VerificationException(VerificationFailure.InvalidChain, "The leaf certificate is a CA certificate.");
+            }
 
             var keyUsage = leaf.Extensions.OfType<X509KeyUsageExtension>().SingleOrDefault();
             if (keyUsage is not null && (keyUsage.KeyUsages & X509KeyUsageFlags.DigitalSignature) == 0)
