@@ -107,16 +107,14 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      # master requires one approving review and a linear history, so the update is approved here and squashed.
+      # GitHub completes the merge once the checks required on master have passed.
       - name: Merge test and build tooling updates
         id: merge
         if: >-
           steps.metadata.outputs.dependency-group == 'nuget-test-and-build' &&
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
           steps.metadata.outputs.update-type == 'version-update:semver-minor')
-        run: |
-          gh pr review "$PR_URL" --approve
-          gh pr merge "$PR_URL" --squash
+        run: gh pr merge "$PR_URL" --auto --merge
       - name: Leave other updates for review
         if: steps.merge.outcome == 'skipped'
         run: gh pr comment "$PR_URL" --body "Not merged automatically. Package dependencies, GitHub Actions and major updates need a manual review."
