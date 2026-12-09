@@ -1,3 +1,5 @@
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=shoshins_apple-receipt&metric=alert_status)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt) [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=shoshins_apple-receipt&metric=security_rating)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt) [![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=shoshins_apple-receipt&metric=reliability_rating)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt) [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=shoshins_apple-receipt&metric=sqale_rating)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt) [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=shoshins_apple-receipt&metric=vulnerabilities)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt) [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=shoshins_apple-receipt&metric=bugs)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)
+
 # Project status
 | Statistics        |
 | ------------- |
@@ -8,9 +10,6 @@
 | ![Build Status](https://img.shields.io/github/actions/workflow/status/shoshins/apple-receipt/ci%20master.yml?style=for-the-badge&label=CI/CD%20Build)      |
 | ![Deploy Status](https://img.shields.io/github/actions/workflow/status/shoshins/apple-receipt/deploy.yml?style=for-the-badge&label=Nuget%20Deploy%20)    |
 | ![Last Commit](https://img.shields.io/github/last-commit/shoshins/apple-receipt?label=Last%20Commit&style=for-the-badge)      |
-| [![Sonar Bugs](https://img.shields.io/sonar/bugs/shoshins_apple-receipt?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&label=Sonar%20Bugs)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)      |
-| [![Sonar Vulnerabilities](https://img.shields.io/sonar/vulnerabilities/shoshins_apple-receipt?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&label=Sonar%20Vulnerabilities)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)      |
-| [![Sonar Code Smells](https://img.shields.io/sonar/code_smells/shoshins_apple-receipt?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&label=Sonar%20Code%20Smells)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)      |
 
 # Nuget Packages Information
 
