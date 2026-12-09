@@ -290,11 +290,11 @@ namespace Apple.Receipt.Verificator.Services.Internal
             {
                 if (buffer.Length + read > MaxResponseBytes)
                 {
-                    buffer.Write(chunk, 0, (int)(MaxResponseBytes - buffer.Length));
+                    await buffer.WriteAsync(chunk.AsMemory(0, (int)(MaxResponseBytes - buffer.Length)), cancellationToken).ConfigureAwait(false);
                     return (buffer.ToArray(), false);
                 }
 
-                buffer.Write(chunk, 0, read);
+                await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             }
 
             return (buffer.ToArray(), true);
