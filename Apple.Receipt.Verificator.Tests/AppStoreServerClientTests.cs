@@ -594,6 +594,7 @@ namespace Apple.Receipt.Verificator.Tests
         [InlineData("-5")]
         [InlineData("1.5")]
         [InlineData("99999999999999999999")]
+        [InlineData("9223372036854775807")]
         public void RetryAfter_InOtherFormats_IsNull(string raw)
         {
             Assert.Null(AppStoreServerClient.ParseRetryAfter(raw));
