@@ -20,12 +20,12 @@ jobs:
             8.0.x
             10.0.x
       - name: Install GitVersion
-        uses: gittools/actions/gitversion/setup@v5.0.0
+        uses: gittools/actions/gitversion/setup@389fe43e6b0189b98c40c43553070ac029304635 # v5.0.0
         with:
           versionSpec: '7.0.x'
       - name: Use GitVersion
         id: gitversion # step id used as reference for output values
-        uses: gittools/actions/gitversion/execute@v5.0.0
+        uses: gittools/actions/gitversion/execute@389fe43e6b0189b98c40c43553070ac029304635 # v5.0.0
       - run: |
           echo "SemVer: ${{ steps.gitversion.outputs.semVer }}"
       - name: Pack with .Net Core
@@ -35,8 +35,14 @@ jobs:
           name: Nuget-packages-${{ steps.gitversion.outputs.semVer }}
           path: nuget-packages
       - name: Publish Apple.Receipt.Models package to Nuget
-        run: dotnet nuget push 'nuget-packages/Apple.Receipt.Models.*.nupkg' --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push 'nuget-packages/Apple.Receipt.Models.*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
       - name: Publish Apple.Receipt.Parser package to Nuget
-        run: dotnet nuget push 'nuget-packages/Apple.Receipt.Parser.*.nupkg' --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push 'nuget-packages/Apple.Receipt.Parser.*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
       - name: Publish Apple.Receipt.Verificator package to Nuget
-        run: dotnet nuget push 'nuget-packages/Apple.Receipt.Verificator.*.nupkg' --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push 'nuget-packages/Apple.Receipt.Verificator.*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

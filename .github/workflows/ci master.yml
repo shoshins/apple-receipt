@@ -12,9 +12,6 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       - uses: actions/checkout@v7
-        with:
-          # shallow clone disabled as recommended by SonarCLoud - https://github.com/marketplace/actions/sonarcloud-scan
-          fetch-depth: 0
       - name: Setup .Net
         uses: actions/setup-dotnet@v6
         with:
@@ -30,16 +27,6 @@ jobs:
       - name: Test against live Apple servers
         continue-on-error: true
         run: dotnet test --no-build --nologo --configuration Release --filter "Category=Live"
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v8
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.organization=shoshins-github
-            -Dsonar.projectKey=apple-receipt
-            -Dsonar.verbose=true
 
   runtime-compatibility:
     name: Test ${{ matrix.framework }} build on .NET ${{ matrix.runtime }}
@@ -70,7 +57,7 @@ jobs:
       - name: Install .NET 10 SDK and .NET ${{ matrix.runtime }} runtimes into an isolated directory
         run: |
           DOTNET_DIR="$RUNNER_TEMP/dotnet"
-          curl -sSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          curl --proto '=https' --tlsv1.2 -sSfL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --install-dir "$DOTNET_DIR" --no-path
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel ${{ matrix.runtime }} --runtime dotnet --install-dir "$DOTNET_DIR" --no-path
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel ${{ matrix.runtime }} --runtime aspnetcore --install-dir "$DOTNET_DIR" --no-path

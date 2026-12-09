@@ -8,6 +8,9 @@
 | ![Build Status](https://img.shields.io/github/actions/workflow/status/shoshins/apple-receipt/ci%20master.yml?style=for-the-badge&label=CI/CD%20Build)      |
 | ![Deploy Status](https://img.shields.io/github/actions/workflow/status/shoshins/apple-receipt/deploy.yml?style=for-the-badge&label=Nuget%20Deploy%20)    |
 | ![Last Commit](https://img.shields.io/github/last-commit/shoshins/apple-receipt?label=Last%20Commit&style=for-the-badge)      |
+| [![Sonar Bugs](https://img.shields.io/sonar/bugs/shoshins_apple-receipt?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&label=Sonar%20Bugs)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)      |
+| [![Sonar Vulnerabilities](https://img.shields.io/sonar/vulnerabilities/shoshins_apple-receipt?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&label=Sonar%20Vulnerabilities)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)      |
+| [![Sonar Code Smells](https://img.shields.io/sonar/code_smells/shoshins_apple-receipt?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&label=Sonar%20Code%20Smells)](https://sonarcloud.io/project/overview?id=shoshins_apple-receipt)      |
 
 # Nuget Packages Information
 
