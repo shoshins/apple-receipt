@@ -57,7 +57,7 @@ jobs:
       - name: Install .NET 10 SDK and .NET ${{ matrix.runtime }} runtimes into an isolated directory
         run: |
           DOTNET_DIR="$RUNNER_TEMP/dotnet"
-          curl -sSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          curl --proto '=https' --tlsv1.2 -sSfL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel 10.0 --install-dir "$DOTNET_DIR" --no-path
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel ${{ matrix.runtime }} --runtime dotnet --install-dir "$DOTNET_DIR" --no-path
           bash "$RUNNER_TEMP/dotnet-install.sh" --channel ${{ matrix.runtime }} --runtime aspnetcore --install-dir "$DOTNET_DIR" --no-path
