@@ -11,6 +11,7 @@
     <PackageProjectUrl>https://github.com/shoshins/apple-receipt</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>images/icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>Apple Receipt Parser Base64 Asn1 Asn.1</PackageTags>
     <PackageReleaseNotes>Added .NET 10 target. Dependencies updated.</PackageReleaseNotes>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
@@ -39,6 +40,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../icon.png" Pack="true" PackagePath="images/" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />

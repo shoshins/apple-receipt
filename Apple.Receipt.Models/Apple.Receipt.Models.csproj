@@ -13,6 +13,7 @@
     <PackageProjectUrl>https://github.com/shoshins/apple-receipt</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>images/icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>Apple Receipt Models</PackageTags>
     <PackageReleaseNotes>Added the App Store Server payload models (transactions, renewal info, notifications).</PackageReleaseNotes>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
@@ -43,6 +44,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../icon.png" Pack="true" PackagePath="images/" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405">
