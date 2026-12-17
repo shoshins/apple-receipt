@@ -117,6 +117,17 @@ Verification throws `VerificationException` when the data is not signed by Apple
 App Store Server Notifications are received on an HTTPS endpoint of your backend; you set its URL in App Store Connect.
 A working endpoint is in [AppStoreNotificationsController.cs](Apple.Receipt.Example/Controllers/AppStoreNotificationsController.cs).
 
+### Testing against Apple's sandbox
+The sandbox tests call Apple's real sandbox servers with your own key: an In-App Purchase key or an App Store Connect API key. Without these variables they are skipped.
+* `APPLE_SANDBOX_ISSUER_ID`, `APPLE_SANDBOX_KEY_ID`, `APPLE_SANDBOX_BUNDLE_ID`
+* `APPLE_SANDBOX_PRIVATE_KEY_PATH`: path to the `.p8` key file
+* `APPLE_SANDBOX_TRANSACTION_ID` (optional): a transaction ID from a sandbox purchase
+
+The test notification check also needs a sandbox App Store Server Notifications URL set in App Store Connect.
+```
+dotnet test --filter "Category=Sandbox"
+```
+
 ### How to use: verifyReceipt (deprecated)
 Apple deprecated the `verifyReceipt` endpoint this flow calls. It still works; use the App Store Server API flow above for new code.
 
