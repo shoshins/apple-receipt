@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: read
+  # Trusted publishing: the GitHub OIDC token is exchanged for a short-lived NuGet API key.
+  id-token: write
 
 jobs:
   publish:
@@ -37,15 +39,20 @@ jobs:
         with:
           name: Nuget-packages-${{ steps.gitversion.outputs.semVer }}
           path: nuget-packages
+      - name: Log in to NuGet
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: shoshin
       - name: Publish Apple.Receipt.Models package to Nuget
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push 'nuget-packages/Apple.Receipt.Models.*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
       - name: Publish Apple.Receipt.Parser package to Nuget
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push 'nuget-packages/Apple.Receipt.Parser.*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
       - name: Publish Apple.Receipt.Verificator package to Nuget
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push 'nuget-packages/Apple.Receipt.Verificator.*.nupkg' --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
