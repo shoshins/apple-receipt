@@ -1,5 +1,6 @@
 # Dependabot opens weekly pull requests with minor and patch updates, grouped per
-# kind. Only test and build tooling is merged automatically, once the build and
+# kind. Only test and build tooling, and the samples' references to the
+# published packages, are merged automatically, once the build and
 # tests pass (see the dependabot-auto-merge job in .github/workflows/ci pull requests.yml).
 # Dependencies that ship in the packages, GitHub Actions and all major updates
 # wait for a manual review.
@@ -18,9 +19,11 @@ updates:
     cooldown:
       default-days: 5
     groups:
-      # Never reach users of the packages.
+      # Never reach users of the packages. Apple.Receipt.* are the published
+      # packages used by the samples, so the samples follow each release.
       nuget-test-and-build:
         patterns:
+          - "Apple.Receipt.*"
           - "xunit*"
           - "Microsoft.NET.Test.Sdk"
           - "CompareNETObjects"

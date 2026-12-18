@@ -7,12 +7,9 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="Apple.Receipt.Parser" Version="3.0.1" />
+      <PackageReference Include="Apple.Receipt.Verificator" Version="3.0.1" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\Apple.Receipt.Parser\Apple.Receipt.Parser.csproj" />
-      <ProjectReference Include="..\Apple.Receipt.Verificator\Apple.Receipt.Verificator.csproj" />
     </ItemGroup>
 
 </Project>
