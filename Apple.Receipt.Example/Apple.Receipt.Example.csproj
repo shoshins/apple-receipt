@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Apple.Receipt.Verificator\Apple.Receipt.Verificator.csproj" />
+    <PackageReference Include="Apple.Receipt.Verificator" Version="3.0.1" />
   </ItemGroup>
 
 </Project>
