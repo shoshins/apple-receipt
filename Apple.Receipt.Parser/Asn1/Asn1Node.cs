@@ -30,6 +30,8 @@ namespace Apple.Receipt.Parser.Asn1
         /// </summary>
         internal const int BitStringUnusedFiledLength = 1;
 
+        private const int MaxDepth = 64;
+
         private ArrayList _childNodeList;
         private byte[]? _data;
         private long _dataLength;
@@ -478,6 +480,11 @@ namespace Apple.Receipt.Parser.Asn1
         {
             var retval = true;
             ClearAll();
+            if (Deepness >= MaxDepth)
+            {
+                return GeneralDecode(xdata);
+            }
+
             var curPosition = xdata.Position;
             var xtag = (byte) xdata.ReadByte();
             xdata.Position = curPosition;
