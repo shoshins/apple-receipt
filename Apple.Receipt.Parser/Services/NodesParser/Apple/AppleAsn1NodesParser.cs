@@ -2,7 +2,6 @@
 using Apple.Receipt.Models;
 using Apple.Receipt.Parser.Asn1;
 using Apple.Receipt.Parser.Models;
-using System.Linq;
 
 namespace Apple.Receipt.Parser.Services.NodesParser.Apple
 {
@@ -146,18 +145,7 @@ namespace Apple.Receipt.Parser.Services.NodesParser.Apple
                     var chld = tNode.GetChildNode(i);
                     if (chld != null)
                     {
-                        var subReceipt = GetAppleReceiptFromNode(chld, receipt);
-                        if (subReceipt.PurchaseReceipts != null)
-                        {
-                            foreach (var sr in subReceipt.PurchaseReceipts)
-                            {
-                                if (receipt.PurchaseReceipts.All(purchaseReceipt =>
-                                    purchaseReceipt.ProductId != sr.ProductId))
-                                {
-                                    receipt.PurchaseReceipts.Add(sr);
-                                }
-                            }
-                        }
+                        GetAppleReceiptFromNode(chld, receipt);
                     }
                 }
             }
