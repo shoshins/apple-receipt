@@ -45,6 +45,7 @@ namespace Apple.Receipt.Parser.Asn1
         {
             Init();
             Deepness = parentNode.Deepness + 1;
+            RequireRecalculatePar = parentNode.RequireRecalculatePar;
             ParentNode = parentNode;
             _dataOffset = dataOffset;
         }
@@ -326,6 +327,7 @@ namespace Apple.Receipt.Parser.Asn1
                 tempNode.ParentNode = xNode;
                 tempNode._dataOffset = subOffset;
                 tempNode.Deepness = xNode.Deepness + 1;
+                tempNode.RequireRecalculatePar = xNode.RequireRecalculatePar;
                 tempNode._path = xNode._path + '/' + i;
                 subOffset += TagLength + tempNode._lengthFieldBytes;
                 ResetChildNodePar(tempNode, subOffset);
