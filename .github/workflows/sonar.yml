@@ -1,0 +1,59 @@
+name: SonarQube
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sonar:
+    name: Analyze and check quality gate
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install scanner and coverage tool
+        run: |
+          dotnet tool install dotnet-sonarscanner --version 12.2.0 --tool-path "$RUNNER_TEMP/sonar-tools"
+          dotnet tool install dotnet-coverage --version 18.12.0 --tool-path "$RUNNER_TEMP/sonar-tools"
+      - name: Begin SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          : "${SONAR_TOKEN:?Configure SONAR_TOKEN in GitHub Actions secrets}"
+          "$RUNNER_TEMP/sonar-tools/dotnet-sonarscanner" begin \
+            /k:"apple-receipt" /o:"shoshins" \
+            /d:sonar.host.url=https://sonarcloud.io \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml \
+            /d:sonar.cpd.exclusions="Apple.Receipt.Models/Properties/AssemblyInfo.cs,Apple.Receipt.Parser/Properties/AssemblyInfo.cs,Apple.Receipt.Verificator/Properties/AssemblyInfo.cs,Apple.Receipt.Models/AppStoreServer/AdvancedCommerceRenewalItem.cs,Apple.Receipt.Models/AppStoreServer/AdvancedCommerceTransactionItem.cs,Apple.Receipt.Models/AppStoreServer/JWSRenewalInfoDecodedPayload.cs,Apple.Receipt.Models/AppStoreServer/JWSTransactionDecodedPayload.cs" \
+            /d:sonar.qualitygate.wait=true
+      - name: Build
+        run: dotnet build --configuration Release --no-incremental
+      - name: Test with coverage
+        run: |
+          "$RUNNER_TEMP/sonar-tools/dotnet-coverage" collect \
+            'dotnet test --no-build --configuration Release --filter "Category!=Live"' \
+            -f xml -o coverage.xml
+      - name: Publish analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: '"$RUNNER_TEMP/sonar-tools/dotnet-sonarscanner" end /d:sonar.token="$SONAR_TOKEN"'
