@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   sonar:
@@ -34,15 +35,16 @@ jobs:
         run: |
           dotnet tool install dotnet-sonarscanner --version 12.2.0 --tool-path "$RUNNER_TEMP/sonar-tools"
           dotnet tool install dotnet-coverage --version 18.12.0 --tool-path "$RUNNER_TEMP/sonar-tools"
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        id: auth
       - name: Begin SonarQube analysis
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ steps.auth.outputs.project-key }}
+          SONAR_ORGANIZATION: ${{ steps.auth.outputs.organization }}
         run: |
-          : "${SONAR_TOKEN:?Configure SONAR_TOKEN in GitHub Actions secrets}"
           "$RUNNER_TEMP/sonar-tools/dotnet-sonarscanner" begin \
-            /k:"apple-receipt" /o:"shoshins" \
+            /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" \
             /d:sonar.host.url=https://sonarcloud.io \
-            /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml \
             /d:sonar.cpd.exclusions="Apple.Receipt.Models/Properties/AssemblyInfo.cs,Apple.Receipt.Parser/Properties/AssemblyInfo.cs,Apple.Receipt.Verificator/Properties/AssemblyInfo.cs,Apple.Receipt.Models/AppStoreServer/AdvancedCommerceRenewalItem.cs,Apple.Receipt.Models/AppStoreServer/AdvancedCommerceTransactionItem.cs,Apple.Receipt.Models/AppStoreServer/JWSRenewalInfoDecodedPayload.cs,Apple.Receipt.Models/AppStoreServer/JWSTransactionDecodedPayload.cs" \
             /d:sonar.qualitygate.wait=true
@@ -54,6 +56,4 @@ jobs:
             'dotnet test --no-build --configuration Release --filter "Category!=Live"' \
             -f xml -o coverage.xml
       - name: Publish analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: '"$RUNNER_TEMP/sonar-tools/dotnet-sonarscanner" end /d:sonar.token="$SONAR_TOKEN"'
+        run: '"$RUNNER_TEMP/sonar-tools/dotnet-sonarscanner" end'
