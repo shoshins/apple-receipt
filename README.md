@@ -187,3 +187,5 @@ var verificationPendingRenewalInfo = verificationResult.AppleVerificationRespons
 var verificationMessage = verificationResult.Message;
 
 ```
+
+[Sponsored by Snyk](https://snyk.io/)
