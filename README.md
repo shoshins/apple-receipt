@@ -11,6 +11,8 @@
 | ![Deploy Status](https://img.shields.io/github/actions/workflow/status/shoshins/apple-receipt/deploy.yml?style=for-the-badge&label=Nuget%20Deploy%20)    |
 | ![Last Commit](https://img.shields.io/github/last-commit/shoshins/apple-receipt?label=Last%20Commit&style=for-the-badge)      |
 
+This project is tested with BrowserStack
+
 # Nuget Packages Information
 
 ## Apple Receipt Models
